@@ -1,4 +1,4 @@
-const version="9e66c2edca3f86cdf8ad02511af84ec7d0d5df15ef3508ebbcf51330a2096b70",files=["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","assets/index-BE2aFqi7.js","assets/style-iIApr92s.css"],integrityByFile=["sha256-/Wkc5urO1UF5eTnk4RGP1fjK0gJQ3bVqWXpciYg4aIM=","sha256-A6HJ9j5N2T109rxIZ2qbghyFv9PVAKbMPDXD6qpDuks=","sha256-oyuyHKrVweA42zRfTKw4kPzrsnTvY9be4VzyYps3EL8=","sha256-dqLndNxknEAoblxTgEwMTa347jfEv+xU4avwEJoQpa0=","sha256-no6LL0yROqHWX42K4b/COJIK8iyAyBtyBhHBQrEk4UQ=","sha256-F5tywS4bLyU3iJpFW0rP3p2M+0twHyipaagTv0eYFsk=","sha256-ONLaoTMEF189PX6rqwmsKAnKcONwh812gC3egOrTnC0="];
+const version="65dd5eb08c8c1415d367a5ca4250bbd8e89527efad11a3c12dbb4dfeddcbf652",files=["index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","assets/index-DUp2rwHJ.js","assets/style-iIApr92s.css"],integrityByFile=["sha256-Jd4MCtU8CNnDnG6f6qccQI/2E86Cp8XHB9pTm2YtLic=","sha256-A6HJ9j5N2T109rxIZ2qbghyFv9PVAKbMPDXD6qpDuks=","sha256-oyuyHKrVweA42zRfTKw4kPzrsnTvY9be4VzyYps3EL8=","sha256-dqLndNxknEAoblxTgEwMTa347jfEv+xU4avwEJoQpa0=","sha256-no6LL0yROqHWX42K4b/COJIK8iyAyBtyBhHBQrEk4UQ=","sha256-zNqY6KB7UUQnwLNxwHijXEn2ZAOy0UFfU45qf922xwg=","sha256-ONLaoTMEF189PX6rqwmsKAnKcONwh812gC3egOrTnC0="];
 /* global files, version, integrityByFile */
 const scope=self.registration.scope
 const prefix='wme:'+scope+':'
@@ -6,7 +6,7 @@ const key=prefix+version
 const assets=files.map(name=>new URL(name,scope).href)
 async function install(){
   // Reject partial releases, including stale index.html from an HTTP cache.
-  // Leave the active version in control until all its tabs close.
+  // Wait for all tabs to close unless the user requests activation in Settings.
   const requests=assets.map((url,i)=>new Request(url,{
     cache:'reload',integrity:integrityByFile[i],credentials:'omit'
   }))
@@ -15,6 +15,10 @@ async function install(){
 }
 self.addEventListener('install',event=>event.waitUntil(install()))
 self.addEventListener('message',event=>{
+  if(event.data==='activate-update'){
+    event.waitUntil(self.skipWaiting())
+    return
+  }
   if(!['check-cache','repair-cache'].includes(event.data)||!event.ports[0])return
   event.waitUntil((async()=>{
     if(event.data==='repair-cache')await install()
